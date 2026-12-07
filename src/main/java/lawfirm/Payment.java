@@ -1,0 +1,61 @@
+package lawfirm;
+
+import java.time.LocalDate;
+
+
+public class Payment {
+
+    public static final String[] PAYMENT_METHODS = {"Cash", "Credit Card", "Bank Transfer"};
+
+    private int paymentID;
+    private double paymentAmount;
+    private double remainingBalance;   
+    private LocalDate paymentDate;
+    private String paymentMethod;
+
+    
+    private Case legalCase;            
+
+    public Payment(int paymentID, double paymentAmount, double remainingBalance,
+                   LocalDate paymentDate, String paymentMethod, Case legalCase) {
+        this.paymentID = paymentID;
+        this.paymentAmount = paymentAmount;
+        this.remainingBalance = remainingBalance;
+        this.paymentDate = paymentDate;
+        this.paymentMethod = paymentMethod;
+        this.legalCase = legalCase;
+    }
+
+    
+    public static boolean isValidPaymentMethod(String method) {
+        if (method == null) return false;
+        for (String m : PAYMENT_METHODS) {
+            if (m.equalsIgnoreCase(method)) return true;
+        }
+        return false;
+    }
+
+   
+    public static Payment processPayment(int caseID, double amount, String paymentMethod) {
+        
+        
+        return null;
+        
+        
+    }
+
+    // getters 
+    public int getPaymentID() { return paymentID; }
+    public double getPaymentAmount() { return paymentAmount; }
+    public double getRemainingBalance() { return remainingBalance; }
+    public LocalDate getPaymentDate() { return paymentDate; }
+    public String getPaymentMethod() { return paymentMethod; }
+    public Case getCase() { return legalCase; }
+
+    @Override
+    public String toString() {
+        return "Payment{id=" + paymentID + ", caseID=" + legalCase.getCaseID() + ", amount="
+                + paymentAmount + ", remaining=" + remainingBalance + ", date=" + paymentDate
+                + ", method=" + paymentMethod + "}";
+    }
+}
