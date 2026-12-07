@@ -50,8 +50,48 @@ public class Case {
     public static Case createCase(String clientNationalID, String caseType, String opponentName,
                                   String opponentID, double totalFee, Lawyer lawyer) {
        
-        return null;
-       
+    //Check required fields
+    if (clientNationalID == null || clientNationalID.isBlank()
+            || caseType == null || caseType.isBlank()
+            || opponentName == null || opponentName.isBlank()
+            || opponentID == null || opponentID.isBlank()) {
+        throw new IllegalArgumentException("Missing fields");
+    }
+
+    //Check client exists
+    Client client = DataStore.findClientByNationalID(clientNationalID);
+
+    if (client == null) {
+        throw new IllegalArgumentException("Client not found");}
+    
+    //Check lawyer exists
+    if (lawyer == null || DataStore.findLawyerByID(lawyer.getLawyerID()) == null) {
+        throw new IllegalArgumentException("Lawyer not found");}
+
+    //Check case type
+    if (!isValidCaseType(caseType)) {
+        throw new IllegalArgumentException("Invalid case type");}
+
+    //Create new case
+    int caseID = DataStore.nextCaseID();
+
+    Case newCase = new Case(
+            caseID,
+            caseType,
+            opponentName,
+            opponentID,
+            STATUS_OPEN,
+            LocalDate.now(),
+            totalFee,
+            client,
+            lawyer
+    );
+
+    //Save case
+    if (!DataStore.addCase(newCase)) {
+        throw new IllegalStateException("Cannot save case");}
+
+    return newCase;       
     }
 
     //getters & setters
