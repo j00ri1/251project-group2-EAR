@@ -1,7 +1,7 @@
+
 package lawfirm;
 
 import java.time.LocalDate;
-
 
 public class Payment {
 
@@ -9,12 +9,11 @@ public class Payment {
 
     private int paymentID;
     private double paymentAmount;
-    private double remainingBalance;   
+    private double remainingBalance;
     private LocalDate paymentDate;
     private String paymentMethod;
 
-    
-    private Case legalCase;            
+    private Case legalCase;
 
     public Payment(int paymentID, double paymentAmount, double remainingBalance,
                    LocalDate paymentDate, String paymentMethod, Case legalCase) {
@@ -26,7 +25,6 @@ public class Payment {
         this.legalCase = legalCase;
     }
 
-    
     public static boolean isValidPaymentMethod(String method) {
         if (method == null) return false;
         for (String m : PAYMENT_METHODS) {
@@ -35,16 +33,47 @@ public class Payment {
         return false;
     }
 
-   
     public static Payment processPayment(int caseID, double amount, String paymentMethod) {
-        
-        
-        return null;
-        
-        
+
+        Case legalCase = DataStore.findCaseByID(caseID);
+
+        if (legalCase == null) {
+            throw new IllegalArgumentException("Case not found");
+        }
+
+        if (amount <= 0) {
+            throw new IllegalArgumentException("Invalid payment amount");
+        }
+
+        if (!isValidPaymentMethod(paymentMethod)) {
+            throw new IllegalArgumentException("Invalid payment method");
+        }
+
+        double remainingBalance = DataStore.getRemainingBalance(caseID);
+
+        if (amount > remainingBalance) {
+            throw new IllegalArgumentException("Payment exceeds remaining balance");
+        }
+
+        double newBalance = remainingBalance - amount;
+
+        Payment payment = new Payment(
+                DataStore.nextPaymentID(),
+                amount,
+                newBalance,
+                LocalDate.now(),
+                paymentMethod,
+                legalCase
+        );
+
+        if (!DataStore.addPayment(payment)) {
+            throw new IllegalStateException("Cannot save payment");
+        }
+
+        return payment;
     }
 
-    // getters 
+    // getters
     public int getPaymentID() { return paymentID; }
     public double getPaymentAmount() { return paymentAmount; }
     public double getRemainingBalance() { return remainingBalance; }
@@ -59,3 +88,4 @@ public class Payment {
                 + ", method=" + paymentMethod + "}";
     }
 }
+
