@@ -26,9 +26,46 @@ public class Hearing {
    
     public static Hearing assignHearing(int caseID, LocalDate date, LocalTime time,
                                         String courtDetails) {
-        
-        return null;
-        
+        // Check required fields
+        if (date == null || time == null || courtDetails == null || courtDetails.isBlank()) {
+            throw new IllegalArgumentException("Missing fields");
+        }
+
+        // Check date is not in the past
+        if (date.isBefore(LocalDate.now())) {
+            throw new IllegalArgumentException("Hearing date cannot be in the past");
+        }
+
+        // Check case exists
+        Case legalCase = DataStore.findCaseByID(caseID);
+        if (legalCase == null) {
+            throw new IllegalArgumentException("Case not found");
+        }
+
+        // Check case is not closed
+        if (Case.STATUS_CLOSED.equalsIgnoreCase(legalCase.getCaseStatus())) {
+            throw new IllegalArgumentException("Cannot assign hearing to a closed case");
+        }
+
+        // Check for duplicate hearing at the same date and time for the same case
+        for (int i = 0; i < DataStore.hearingCount; i++) {
+            Hearing existing = DataStore.hearings[i];
+            if (existing.getCase().getCaseID() == caseID
+                    && existing.getHearingDate().equals(date)
+                    && existing.getHearingTime().equals(time)) {
+                throw new IllegalArgumentException("Hearing already scheduled at this date and time");
+            }
+        }
+
+        // Create and save hearing
+        int hearingID = DataStore.nextHearingID();
+        Hearing newHearing = new Hearing(hearingID, date, time, courtDetails, legalCase);
+
+        if (!DataStore.addHearing(newHearing)) {
+            throw new IllegalStateException("Cannot save hearing");
+        }
+
+        return newHearing;
     }
 
     /** Sends a notification to the client of the case and returns the message */
