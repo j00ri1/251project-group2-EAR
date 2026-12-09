@@ -37,9 +37,53 @@ public class Appointment {
     
     public static Appointment bookAppointment(Client client, String caseType, LocalDate date,
                                               LocalTime time, String details) {
-        
-        return null;
-        
+
+        //Check required fields
+        if (client == null || caseType == null || caseType.isBlank()
+                || date == null || time == null) {
+            throw new IllegalArgumentException("Missing fields");
+        }
+
+        //Check date is not in the past
+        if (date.isBefore(LocalDate.now())) {
+            throw new IllegalArgumentException("Cannot book an appointment in the past");
+        }
+
+        //Find an available lawyer at this date and time
+        Lawyer availableLawyer = null;
+        for (int i = 0; i < DataStore.lawyerCount; i++) {
+            Lawyer l = DataStore.lawyers[i];
+            if (DataStore.isLawyerAvailable(l, date, time)) {
+                availableLawyer = l;
+                break;
+            }
+        }
+
+        //No lawyer available at this time
+        if (availableLawyer == null) {
+            throw new IllegalArgumentException("No lawyer available, please choose another time");
+        }
+
+        //Create new appointment
+        int appointmentID = DataStore.nextAppointmentID();
+
+        Appointment newAppointment = new Appointment(
+                appointmentID,
+                date,
+                time,
+                STATUS_PENDING,
+                caseType,
+                details,
+                client,
+                availableLawyer
+        );
+
+        //Save appointment
+        if (!DataStore.addAppointment(newAppointment)) {
+            throw new IllegalStateException("Cannot save appointment");
+        }
+
+        return newAppointment;
     }
 
     //getters & setters
