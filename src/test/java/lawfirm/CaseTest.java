@@ -22,7 +22,7 @@ public class CaseTest {
     }
 
     /**
-     * Test of createCase method, of class Case.
+     * Test of createCase method, of class Case
      */
     
     //Create Case successfully

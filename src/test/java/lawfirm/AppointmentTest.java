@@ -16,9 +16,8 @@ public class AppointmentTest {
         client = DataStore.findClientByID(1);
     }
 
-    /**
-     * Test of bookAppointment method, of class Appointment.
-     */
+    // Test of bookAppointment method, of class Appointment
+     
 
     //Book appointment successfully when a lawyer is available
     @Test
